@@ -21,7 +21,7 @@ import json
 import sys
 
 LAMPORTS_PER_SOL = 1_000_000_000
-BUY_SLICE_BPS = 250            # 2.5% of starting capital per entry
+BUY_SLICE_BPS = 250            # 2.5% of starting capital per entry, small on purpose
 MAX_POSITIONS = 6
 MIN_DISTINCT_BUYERS = 6
 MIN_BUY_TO_SELL = 2.5          # buy SOL volume vs sell SOL volume
