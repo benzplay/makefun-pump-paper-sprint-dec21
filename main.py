@@ -1,22 +1,6 @@
 #!/usr/bin/env python3
-"""Deterministic pump.fun paper-trading bot (make.fun replay v2).
-
-Protocol: newline-delimited JSON on stdin (hello, batch..., done);
-one reply per batch on stdout, echoing its seq.
-
-Strategy, in plain terms:
-- Watch every fresh mint's trade flow. Price is virtual quote reserves
-  divided by virtual token reserves from each TradeEvent.
-- Enter only broad momentum: several distinct buyers, buy volume well
-  above sell volume, price already rising from first sight, and real
-  quote reserves deep enough that a small order is a minor share.
-- Size each buy as a small fixed slice of starting capital, never
-  chasing a mint twice, with a hard cap on open positions.
-- Exit on take-profit, stop-loss, a trailing stop once in profit, or
-  a timeout, whichever comes first. Everything is deterministic: the
-  same event stream always produces the same orders.
-Paper money only; no real funds are traded.
-"""
+# Pump paper sprint bot: follow broad momentum, never chase vertical.
+# Paper money only, deterministic orders, mechanical exits throughout.
 import json
 import sys
 
@@ -24,16 +8,16 @@ LAMPORTS_PER_SOL = 1_000_000_000
 BUY_SLICE_BPS = 250            # 2.5% of starting capital per entry, small on purpose
 MAX_POSITIONS = 6
 MIN_DISTINCT_BUYERS = 6
-MIN_BUY_TO_SELL = 2.5          # buy SOL volume vs sell SOL volume
-MIN_PRICE_RISE = 1.25          # price vs first-seen price
-MAX_PRICE_RISE = 4.0           # do not chase a vertical candle
-MIN_REAL_QUOTE_SOL = 3.0       # real reserves must show real demand
-MAX_MINT_AGE_SLOTS = 6000      # only enter reasonably fresh mints
-TAKE_PROFIT = 1.6              # +60% from entry price
-STOP_LOSS = 0.72               # -28% from entry price
-TRAIL_ARM = 1.25               # trailing stop arms at +25%
-TRAIL_GIVEBACK = 0.82         # exit if price falls 18% from its peak
-TIMEOUT_SLOTS = 4500           # about 30 minutes of slots
+MIN_BUY_TO_SELL = 2.5
+MIN_PRICE_RISE = 1.25
+MAX_PRICE_RISE = 4.0
+MIN_REAL_QUOTE_SOL = 3.0
+MAX_MINT_AGE_SLOTS = 6000
+TAKE_PROFIT = 1.6
+STOP_LOSS = 0.72
+TRAIL_ARM = 1.25
+TRAIL_GIVEBACK = 0.82
+TIMEOUT_SLOTS = 4500
 SLIPPAGE_BPS = 1500
 
 
@@ -65,7 +49,7 @@ class Bot:
         self.max_orders = 10
         self.mints = {}
         self.entered = set()
-        self.positions = {}   # mint -> dict(entry_price, peak, slot, tokens)
+        self.positions = {}
         self.counter = 0
 
     def client_id(self, side):
